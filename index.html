@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Extinction Protocol: Mobile — GDD</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #040a0f;
+    --bg2: #070e16;
+    --panel: #0a1520;
+    --border: #1a3a50;
+    --accent: #00e5ff;
+    --accent2: #39ff14;
+    --bio: #bf00ff;
+    --danger: #ff2d55;
+    --warn: #ff9500;
+    --text: #c8dde8;
+    --muted: #4a6a7a;
+    --glow: 0 0 20px rgba(0,229,255,0.3);
+    --glow-bio: 0 0 20px rgba(191,0,255,0.4);
+    --glow-green: 0 0 20px rgba(57,255,20,0.3);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Exo 2', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* SCANLINE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,229,255,0.015) 2px, rgba(0,229,255,0.015) 4px);
+    pointer-events: none;
+    z-index: 1000;
+  }
+
+  /* HEADER */
+  header {
+    position: relative;
+    text-align: center;
+    padding: 60px 20px 40px;
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% -20%, rgba(0,229,255,0.12) 0%, transparent 70%),
+                radial-gradient(ellipse at 80% 100%, rgba(191,0,255,0.08) 0%, transparent 60%);
+  }
+
+  .header-badge {
+    display: inline-block;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--accent);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    border: 1px solid var(--accent);
+    padding: 4px 16px;
+    margin-bottom: 20px;
+    opacity: 0.8;
+    animation: blink 3s infinite;
+  }
+
+  @keyframes blink {
+    0%,90%,100% { opacity: 0.8; }
+    95% { opacity: 0.2; }
+  }
+
+  h1 {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(2rem, 6vw, 4.5rem);
+    font-weight: 900;
+    letter-spacing: 3px;
+    line-height: 1.1;
+    color: #fff;
+    text-shadow: 0 0 40px rgba(0,229,255,0.5), 0 0 80px rgba(0,229,255,0.2);
+    position: relative;
+  }
+
+  h1 span {
+    display: block;
+    font-size: 0.45em;
+    font-weight: 400;
+    color: var(--accent);
+    letter-spacing: 12px;
+    margin-top: 8px;
+  }
+
+  .header-meta {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    margin-top: 30px;
+    flex-wrap: wrap;
+    position: relative;
+  }
+
+  .meta-chip {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .meta-chip .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent2);
+    box-shadow: 0 0 8px var(--accent2);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%,100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.4); opacity: 0.7; }
+  }
+
+  /* NAV TABS */
+  nav {
+    display: flex;
+    overflow-x: auto;
+    gap: 2px;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 0 20px;
+    scrollbar-width: none;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  nav::-webkit-scrollbar { display: none; }
+
+  .tab {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 2px;
+    color: var(--muted);
+    padding: 14px 18px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: all 0.2s;
+    text-transform: uppercase;
+    user-select: none;
+  }
+
+  .tab:hover { color: var(--text); }
+
+  .tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+    text-shadow: var(--glow);
+  }
+
+  /* SECTIONS */
+  .section {
+    display: none;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 50px 24px 80px;
+    animation: fadeIn 0.4s ease;
+  }
+
+  .section.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* SECTION TITLE */
+  .sec-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(1.2rem, 3vw, 1.8rem);
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .sec-title::before {
+    content: '';
+    display: inline-block;
+    width: 4px;
+    height: 1.2em;
+    background: var(--accent);
+    box-shadow: var(--glow);
+    flex-shrink: 0;
+  }
+
+  .sec-sub {
+    color: var(--muted);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    margin-bottom: 40px;
+    padding-left: 18px;
+  }
+
+  /* PANELS */
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 28px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .panel::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 100%;
+    background: var(--accent);
+    box-shadow: var(--glow);
+  }
+
+  .panel.bio::before { background: var(--bio); box-shadow: var(--glow-bio); }
+  .panel.green::before { background: var(--accent2); box-shadow: var(--glow-green); }
+  .panel.danger::before { background: var(--danger); }
+  .panel.warn::before { background: var(--warn); }
+
+  .panel-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--accent);
+    margin-bottom: 16px;
+    text-transform: uppercase;
+  }
+
+  .panel.bio .panel-title { color: var(--bio); }
+  .panel.green .panel-title { color: var(--accent2); }
+  .panel.danger .panel-title { color: var(--danger); }
+  .panel.warn .panel-title { color: var(--warn); }
+
+  p { line-height: 1.8; margin-bottom: 12px; font-size: 0.95rem; }
+  p:last-child { margin-bottom: 0; }
+
+  /* GRID LAYOUTS */
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; }
+
+  /* STAT BARS */
+  .stat {
+    margin-bottom: 14px;
+  }
+  .stat-label {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    margin-bottom: 6px;
+    letter-spacing: 1px;
+  }
+  .stat-bar {
+    height: 4px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .stat-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: var(--accent);
+    box-shadow: var(--glow);
+    transition: width 1s ease;
+  }
+  .stat-fill.bio { background: var(--bio); box-shadow: var(--glow-bio); }
+  .stat-fill.green { background: var(--accent2); box-shadow: var(--glow-green); }
+  .stat-fill.danger { background: var(--danger); }
+
+  /* CARDS */
+  .card {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 20px;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+  .card-icon { font-size: 1.8rem; margin-bottom: 10px; }
+  .card-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: #fff;
+    margin-bottom: 8px;
+  }
+  .card-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.6; }
+
+  /* CHAPTER CARDS */
+  .chapter {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: rgba(255,255,255,0.02);
+    margin-bottom: 14px;
+    transition: border-color 0.2s;
+  }
+  .chapter:hover { border-color: var(--accent2); }
+  .chapter-num {
+    font-family: 'Orbitron', monospace;
+    font-size: 2rem;
+    font-weight: 900;
+    color: rgba(255,255,255,0.08);
+    line-height: 1;
+    min-width: 50px;
+  }
+  .chapter-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--accent2);
+    margin-bottom: 6px;
+    letter-spacing: 1px;
+  }
+  .chapter-desc { font-size: 0.85rem; color: var(--muted); line-height: 1.6; }
+  .stars { color: var(--warn); font-size: 0.75rem; margin-top: 8px; }
+
+  /* MUTATION GAUGE */
+  .mutation-gauge {
+    background: rgba(191,0,255,0.05);
+    border: 1px solid rgba(191,0,255,0.3);
+    border-radius: 4px;
+    padding: 24px;
+    text-align: center;
+  }
+  .gauge-track {
+    width: 100%;
+    height: 12px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 6px;
+    margin: 16px 0;
+    overflow: hidden;
+    position: relative;
+  }
+  .gauge-fill {
+    height: 100%;
+    width: 68%;
+    background: linear-gradient(90deg, var(--accent2), var(--warn), var(--danger));
+    border-radius: 6px;
+    box-shadow: 0 0 15px rgba(255,147,0,0.6);
+    animation: gaugeFlicker 2s infinite;
+  }
+  @keyframes gaugeFlicker {
+    0%,100% { opacity: 1; }
+    50% { opacity: 0.85; }
+  }
+  .gauge-markers {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+  }
+
+  /* ENEMY CARDS */
+  .enemy {
+    background: rgba(255,45,85,0.05);
+    border: 1px solid rgba(255,45,85,0.2);
+    border-radius: 4px;
+    padding: 18px;
+    text-align: center;
+    transition: all 0.2s;
+  }
+  .enemy:hover {
+    background: rgba(255,45,85,0.1);
+    border-color: var(--danger);
+    transform: scale(1.02);
+  }
+  .enemy-icon { font-size: 2rem; margin-bottom: 10px; display: block; }
+  .enemy-name {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--danger);
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+  .enemy-desc { font-size: 0.78rem; color: var(--muted); }
+
+  /* BASE ROOMS */
+  .room {
+    background: rgba(0,229,255,0.04);
+    border: 1px solid rgba(0,229,255,0.2);
+    border-radius: 4px;
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .room:hover {
+    background: rgba(0,229,255,0.1);
+    border-color: var(--accent);
+    box-shadow: var(--glow);
+  }
+  .room-icon { font-size: 2.2rem; margin-bottom: 12px; display: block; }
+  .room-name {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+  .room-desc { font-size: 0.8rem; color: var(--muted); }
+
+  /* WEAPON SLOTS */
+  .weapon-slot {
+    border: 1px dashed rgba(0,229,255,0.3);
+    border-radius: 4px;
+    padding: 16px;
+    text-align: center;
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-family: 'Share Tech Mono', monospace;
+    letter-spacing: 1px;
+  }
+  .weapon-slot.filled {
+    border-color: rgba(0,229,255,0.6);
+    background: rgba(0,229,255,0.05);
+    color: var(--accent);
+  }
+  .weapon-slot.bio-slot {
+    border-color: rgba(191,0,255,0.4);
+    background: rgba(191,0,255,0.05);
+    color: var(--bio);
+  }
+  .slot-label {
+    font-size: 0.6rem;
+    color: var(--muted);
+    margin-bottom: 8px;
+    display: block;
+    letter-spacing: 2px;
+  }
+  .slot-value { font-size: 0.85rem; font-weight: 600; }
+
+  /* MONÉTISATION */
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+  }
+
+  .price-card {
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .price-header {
+    padding: 20px;
+    text-align: center;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+
+  .price-header.free { background: rgba(0,229,255,0.1); color: var(--accent); }
+  .price-header.premium { background: rgba(191,0,255,0.15); color: var(--bio); }
+  .price-header.ideal { background: rgba(57,255,20,0.1); color: var(--accent2); }
+
+  .price-body { padding: 20px; }
+  .price-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.83rem;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+  .price-item::before { content: '▸'; color: var(--accent); font-size: 0.7rem; flex-shrink: 0; }
+
+  /* TAG */
+  .tag {
+    display: inline-block;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 2px;
+    padding: 3px 10px;
+    border-radius: 2px;
+    text-transform: uppercase;
+    margin: 2px;
+  }
+  .tag-accent { background: rgba(0,229,255,0.15); color: var(--accent); border: 1px solid rgba(0,229,255,0.3); }
+  .tag-bio { background: rgba(191,0,255,0.15); color: var(--bio); border: 1px solid rgba(191,0,255,0.3); }
+  .tag-green { background: rgba(57,255,20,0.1); color: var(--accent2); border: 1px solid rgba(57,255,20,0.3); }
+  .tag-danger { background: rgba(255,45,85,0.1); color: var(--danger); border: 1px solid rgba(255,45,85,0.3); }
+  .tag-warn { background: rgba(255,149,0,0.1); color: var(--warn); border: 1px solid rgba(255,149,0,0.3); }
+
+  /* DIVIDER */
+  .divider {
+    border: none;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin: 30px 0;
+  }
+
+  /* CONTROLS DISPLAY */
+  .controls-display {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    max-width: 500px;
+    margin: 0 auto;
+  }
+
+  .control-item {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 16px;
+    text-align: center;
+  }
+
+  .control-btn {
+    width: 50px; height: 50px;
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 10px;
+    font-size: 1.2rem;
+    box-shadow: var(--glow);
+    background: rgba(0,229,255,0.05);
+  }
+
+  .control-label {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.6rem;
+    color: var(--accent);
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+
+  .control-desc { font-size: 0.75rem; color: var(--muted); }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 30px 24px;
+    text-align: center;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 2px;
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- LANGUAGE SELECTION OVERLAY -->
+<div id="lang-overlay" style="
+  position: fixed; inset: 0; z-index: 9999;
+  background: #040a0f;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 0;
+">
+  <!-- Scanlines -->
+  <div style="position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,229,255,0.015) 2px,rgba(0,229,255,0.015) 4px);pointer-events:none;"></div>
+
+  <!-- Ambient glow -->
+  <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%, rgba(0,229,255,0.08) 0%, transparent 65%);pointer-events:none;"></div>
+
+  <div style="position:relative;text-align:center;padding:20px;">
+    <!-- Badge -->
+    <div style="display:inline-block;font-family:'Share Tech Mono',monospace;font-size:0.6rem;color:#00e5ff;letter-spacing:4px;border:1px solid #00e5ff;padding:4px 16px;margin-bottom:28px;animation:blink 3s infinite;">● SELECT LANGUAGE — CHOISIR LA LANGUE — SELECCIONAR IDIOMA</div>
+
+    <!-- Logo -->
+    <div style="font-family:'Orbitron',monospace;font-size:clamp(1.6rem,5vw,3.2rem);font-weight:900;letter-spacing:3px;color:#fff;text-shadow:0 0 40px rgba(0,229,255,0.5),0 0 80px rgba(0,229,255,0.2);line-height:1.1;margin-bottom:8px;">EXTINCTION PROTOCOL</div>
+    <div style="font-family:'Orbitron',monospace;font-size:clamp(0.55rem,2vw,0.85rem);font-weight:400;color:#00e5ff;letter-spacing:10px;margin-bottom:50px;">MOBILE EDITION — GDD</div>
+
+    <!-- Language buttons -->
+    <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin-bottom:40px;">
+
+      <button onclick="setLang('fr')" style="
+        background:rgba(0,229,255,0.05);border:1px solid rgba(0,229,255,0.5);
+        color:#00e5ff;font-family:'Orbitron',monospace;font-size:0.75rem;font-weight:700;
+        letter-spacing:3px;padding:20px 36px;cursor:pointer;border-radius:4px;
+        transition:all 0.2s;text-transform:uppercase;min-width:180px;
+      " onmouseover="this.style.background='rgba(0,229,255,0.15)';this.style.boxShadow='0 0 25px rgba(0,229,255,0.4)'" onmouseout="this.style.background='rgba(0,229,255,0.05)';this.style.boxShadow='none'">
+        <div style="font-size:1.8rem;margin-bottom:10px;">🇫🇷</div>
+        FRANÇAIS
+      </button>
+
+      <button onclick="setLang('en')" style="
+        background:rgba(57,255,20,0.05);border:1px solid rgba(57,255,20,0.5);
+        color:#39ff14;font-family:'Orbitron',monospace;font-size:0.75rem;font-weight:700;
+        letter-spacing:3px;padding:20px 36px;cursor:pointer;border-radius:4px;
+        transition:all 0.2s;text-transform:uppercase;min-width:180px;
+      " onmouseover="this.style.background='rgba(57,255,20,0.15)';this.style.boxShadow='0 0 25px rgba(57,255,20,0.4)'" onmouseout="this.style.background='rgba(57,255,20,0.05)';this.style.boxShadow='none'">
+        <div style="font-size:1.8rem;margin-bottom:10px;">🇬🇧</div>
+        ENGLISH
+      </button>
+
+      <button onclick="setLang('es')" style="
+        background:rgba(255,149,0,0.05);border:1px solid rgba(255,149,0,0.5);
+        color:#ff9500;font-family:'Orbitron',monospace;font-size:0.75rem;font-weight:700;
+        letter-spacing:3px;padding:20px 36px;cursor:pointer;border-radius:4px;
+        transition:all 0.2s;text-transform:uppercase;min-width:180px;
+      " onmouseover="this.style.background='rgba(255,149,0,0.15)';this.style.boxShadow='0 0 25px rgba(255,149,0,0.4)'" onmouseout="this.style.background='rgba(255,149,0,0.05)';this.style.boxShadow='none'">
+        <div style="font-size:1.8rem;margin-bottom:10px;">🇪🇸</div>
+        ESPAÑOL
+      </button>
+    </div>
+
+    <div style="font-family:'Share Tech Mono',monospace;font-size:0.6rem;color:#4a6a7a;letter-spacing:2px;">EXTINCTION PROTOCOL: MOBILE — GDD v1.0</div>
+  </div>
+</div>
+
+<header>
+  <div style="position:absolute;top:16px;right:16px;display:flex;gap:8px;z-index:10;">
+    <button class="lang-btn" data-lang="fr" onclick="setLang('fr')" style="background:rgba(0,229,255,0.1);border:1px solid rgba(0,229,255,0.5);color:#00e5ff;font-family:'Orbitron',monospace;font-size:0.6rem;letter-spacing:2px;padding:6px 12px;cursor:pointer;border-radius:3px;" title="Français">🇫🇷 FR</button>
+    <button class="lang-btn" data-lang="en" onclick="setLang('en')" style="background:rgba(57,255,20,0.1);border:1px solid rgba(57,255,20,0.5);color:#39ff14;font-family:'Orbitron',monospace;font-size:0.6rem;letter-spacing:2px;padding:6px 12px;cursor:pointer;border-radius:3px;opacity:0.4;" title="English">🇬🇧 EN</button>
+    <button class="lang-btn" data-lang="es" onclick="setLang('es')" style="background:rgba(255,149,0,0.1);border:1px solid rgba(255,149,0,0.5);color:#ff9500;font-family:'Orbitron',monospace;font-size:0.6rem;letter-spacing:2px;padding:6px 12px;cursor:pointer;border-radius:3px;opacity:0.4;" title="Español">🇪🇸 ES</button>
+  </div>
+  <div class="header-badge">● DOCUMENT DE CONCEPTION — VERSION 1.0</div>
+  <h1>
+    EXTINCTION PROTOCOL
+    <span>MOBILE EDITION</span>
+  </h1>
+  <div class="header-meta">
+    <div class="meta-chip"><span class="dot"></span> Top-Down 3D</div>
+    <div class="meta-chip"><span class="dot"></span> Action / Tactical Shooter</div>
+    <div class="meta-chip"><span class="dot"></span> Gestion Légère</div>
+    <div class="meta-chip"><span class="dot"></span> Mobile iOS / Android</div>
+  </div>
+</header>
+
+<nav>
+  <div class="tab active" onclick="showTab('overview')">🎯 VUE D'ENSEMBLE</div>
+  <div class="tab" onclick="showTab('base')">🏢 BASE</div>
+  <div class="tab" onclick="showTab('missions')">📋 MISSIONS</div>
+  <div class="tab" onclick="showTab('weapons')">🔫 ARMES</div>
+  <div class="tab" onclick="showTab('mutations')">🧬 MUTATIONS</div>
+  <div class="tab" onclick="showTab('gameplay')">🎮 GAMEPLAY</div>
+  <div class="tab" onclick="showTab('enemies')">🧟 ENNEMIS</div>
+  <div class="tab" onclick="showTab('meta')">📈 META</div>
+  <div class="tab" onclick="showTab('visual')">🎨 VISUEL</div>
+  <div class="tab" onclick="showTab('monetisation')">💰 MODÈLE</div>
+</nav>
+
+<!-- VUE D'ENSEMBLE -->
+<div class="section active" id="overview"></div>
+<!-- BASE -->
+<div class="section" id="base"></div>
+<!-- MISSIONS -->
+<div class="section" id="missions"></div>
+<!-- ARMES -->
+<div class="section" id="weapons"></div>
+<!-- MUTATIONS -->
+<div class="section" id="mutations"></div>
+<!-- GAMEPLAY -->
+<div class="section" id="gameplay"></div>
+<!-- ENNEMIS -->
+<div class="section" id="enemies"></div>
+<!-- META -->
+<div class="section" id="meta"></div>
+<!-- VISUEL -->
+<div class="section" id="visual"></div>
+<!-- MONÉTISATION -->
+<div class="section" id="monetisation"></div>
+<footer>
+  EXTINCTION PROTOCOL: MOBILE — GAME DESIGN DOCUMENT v1.0 — CONFIDENTIEL
+  <br>
+  <span style="color: rgba(255,255,255,0.3); margin-top: 6px; display: block;">Tous droits réservés — Document de conception interne</span>
+</footer>
+
+<script>
+// ─── TRANSLATIONS ───────────────────────────────────────────────────────────
+const i18n = {
+  fr: {
+    badge: '● DOCUMENT DE CONCEPTION — VERSION 1.0',
+    subtitle: 'MOBILE EDITION',
+    meta: ['Top-Down 3D', 'Action / Tactical Shooter', 'Gestion Légère', 'Mobile iOS / Android'],
+    tabs: ['🎯 VUE D\'ENSEMBLE','🏢 BASE','📋 MISSIONS','🔫 ARMES','🧬 MUTATIONS','🎮 GAMEPLAY','🧟 ENNEMIS','📈 META','🎨 VISUEL','💰 MODÈLE'],
+    footer: 'EXTINCTION PROTOCOL: MOBILE — GAME DESIGN DOCUMENT v1.0 — CONFIDENTIEL',
+    footer2: 'Tous droits réservés — Document de conception interne',
+    // Overview
+    ov_title: 'Vue d\'ensemble',
+    ov_sub: '// GAME_OVERVIEW — CORE CONCEPT & PILLARS',
+    ov_concept_title: '⚙️ Core Concept',
+    ov_concept: 'Extinction Protocol est un tactical shooter top-down 3D pour mobile où le joueur combat une infestation parasitaire mondiale en utilisant des armes modulables et des capacités biologiques. La tension entre puissance et corruption biologique constitue le cœur du gameplay.',
+    ov_pillars_title: '🎯 Piliers de Design',
+    ov_p1: 'Accessibilité Mobile', ov_p2: 'Profondeur Stratégique', ov_p3: 'Loop Addictif', ov_p4: 'Rejouabilité',
+    ov_c1t: 'Sessions Courtes', ov_c1d: 'Missions de 3 à 8 minutes, pensées pour le mobile. Jouez dans le métro, entre deux réunions.',
+    ov_c2t: 'Tension Biologique', ov_c2d: 'Plus vous utilisez vos modules bio, plus vous devenez puissant… et instable. Un risque à gérer en permanence.',
+    ov_c3t: 'Base Évolutive', ov_c3d: 'Votre quartier général grandit avec vous. Chaque salle améliorée ouvre de nouvelles possibilités tactiques.',
+    ov_cam_title: '📐 Vue de Caméra Recommandée',
+    ov_cam: '<strong>Top-Down 3D</strong> — Vue du dessus avec légère perspective. Ce choix garantit des performances optimales, une lisibilité parfaite des patterns ennemis, et des contrôles intuitifs avec double stick virtuel. La caméra peut s\'incliner légèrement lors des pouvoirs de mutation pour un effet dramatique.',
+    // Base
+    base_title: 'Base Interactive',
+    base_sub: '// HQ_INTERFACE — MENU PRINCIPAL IMMERSIF',
+    base_concept_title: '🏢 Concept du Menu Principal',
+    base_concept: 'Plutôt qu\'un menu classique, le joueur habite une <strong>base souterraine en 3D légère</strong>. Chaque salle est une pièce de l\'interface. Navigation par swipe et tap. La base s\'anime, réagit aux victoires, montre l\'état de l\'infestation mondiale en arrière-plan.',
+    rooms: [
+      { name: '🖥️', title: 'Command Center', desc: 'Sélection des chapitres et missions. Carte mondiale de l\'infection. Suivi des objectifs actifs.' },
+      { name: '🔫', title: 'Armory', desc: 'Personnalisation et upgrade des armes. Gestion des 4 slots par arme. Prévisualisation en 3D.' },
+      { name: '🧬', title: 'Laboratory', desc: 'Recherche de nouvelles mutations. Gestion de l\'ADN et fragments parasitaires. Arbre de capacités.' },
+      { name: '🎒', title: 'Loadout Bay', desc: 'Configuration pré-mission complète. Choix de l\'équipement selon le chapitre. Simulation des stats.' },
+    ],
+    // Missions
+    mis_title: 'Système de Chapitres',
+    mis_sub: '// MISSION_STRUCTURE — MOBILE-FRIENDLY DESIGN',
+    mis_panel_title: '📋 Structure de Mission',
+    mis_panel: 'Chaque mission dure entre <strong>3 et 8 minutes</strong>. Un objectif principal, deux secondaires optionnels, et un système d\'étoiles (1 à 3) pour récompenser la performance. Toutes les missions sont rejouables pour farmer ADN et ressources.',
+    chapters: [
+      { num:'01', title:'🏔️ BASE ARCTIQUE', desc:'Infiltration d\'une installation scientifique dans le Grand Nord. Les premières traces du parasite sont découvertes. Ennemis : soldats modifiés et premiers mutants lents. Environnement : froid, neige, laboratoires.', stars:'★★★ — Objectifs : Extraire les données / Éliminer patient zéro / Sans alerte' },
+      { num:'02', title:'🌿 JUNGLE INFECTÉE', desc:'La forêt tropicale est corrompue par le parasite. Visibilité réduite, ennemis embusqués. Les mutants rapides font leur apparition. Premier boss : le Colosse Végétal.', stars:'★★★ — Objectifs : Atteindre le point d\'extraction / Survivre 3 vagues / Neutraliser le boss' },
+      { num:'03', title:'🏙️ VILLE CONTAMINÉE', desc:'Mégapole abandonnée, rues envahies. Navigation verticale entre immeubles. Parasites volants + tanks mutants. Rescousse de survivants civils. Combat urbain complexe.', stars:'★★★ — Objectifs : Évacuer 5 civils / Détruire émetteur parasite / Solo sans mutation' },
+      { num:'04', title:'🧊 GLACIER FINAL', desc:'La source de l\'infestation. Environnement hostile maximal. Boss final multi-phases. Le taux de mutation est forcé au maximum par l\'environnement — la gestion de l\'instabilité est cruciale.', stars:'★★★ — Objectifs : Atteindre le cœur / Détruire protocole extinction / Victoire totale' },
+    ],
+    mis_obj1: '🎯 Objectif Principal', mis_obj1v: '1', mis_obj1d: 'Obligatoire pour valider la mission. Débloque l\'extraction.',
+    mis_obj2: '📌 Objectifs Secondaires', mis_obj2v: '2', mis_obj2d: 'Optionnels, récompensés en ressources bonus et étoiles.',
+    mis_obj3: '⭐ Score Max', mis_obj3v: '3★', mis_obj3d: 'Basé sur : temps, dégâts reçus, objectifs secondaires.',
+    // Weapons
+    wpn_title: 'Personnalisation des Armes',
+    wpn_sub: '// WEAPON_SYSTEM — 4-SLOT MODULAR DESIGN',
+    wpn_panel_title: '🔧 Système à 4 Slots',
+    wpn_panel: 'Chaque arme possède 4 emplacements modulaires. La combinaison de slots détermine le profil tactique. Le slot biologique est l\'élément distinctif du jeu — il influe directement sur la jauge de mutation.',
+    slots: ['SLOT 1 — CANON', 'SLOT 2 — CHARGEUR', 'SLOT 3 — BIO MODULE', 'SLOT 4 — ACCESSOIRE'],
+    slot_vals: ['Canon Longue Portée', 'Drum 60 Rounds', '🧠 Neuro-Pulse', 'Viseur Thermique'],
+    bio_title: 'Modules Biologiques',
+    bio_sub: '// BIO_MODULES — RISK / REWARD MECHANIC',
+    mods: [
+      { title:'🧠 Neuro-Pulse', desc:'Ralentit les ennemis touchés de 40% pendant 3 secondes. Idéal contre les mutants rapides. Jauge mutation +15% par utilisation.' },
+      { title:'🔥 Bio-Flare', desc:'Inflige 25 dégâts/sec pendant 5 secondes (DoT). Peut affecter plusieurs ennemis en chaîne. Jauge mutation +22%.' },
+      { title:'⚡ Overdrive', desc:'Cadence de tir x2 pendant 4 secondes, puis surchauffe (2s de blocage). Extrêmement puissant mais imprévisible. Jauge mutation +30%.' },
+      { title:'🧬 Adaptation', desc:'Bonus de dégâts +50% contre les mutants uniquement. Passif constant. Le module s\'améliore à chaque ennemi mutant éliminé. Jauge mutation +10%.' },
+    ],
+    stat_power: 'Puissance', stat_risk: 'Risque Mutation',
+    // Mutations
+    mut_title: 'Système de Mutation',
+    mut_sub: '// MUTATION_ENGINE — CORE RISK/REWARD LOOP',
+    gauge_label: 'INDICATEUR DE MUTATION',
+    gauge_desc: '68% — Vision commence à se troubler. Attention aux pertes de contrôle.',
+    zones: [
+      { title:'🟢 Zone Stable (0-40%)', desc:'Contrôle total. Tous les bonus bio actifs. Aucun malus. Zone optimale pour jouer conservateur.' },
+      { title:'🟡 Zone Instable (40-75%)', desc:'Vision légèrement floutée. Ennemis réagissent plus vite. Pertes de contrôle possibles (1-2 sec). Puissance accrue.' },
+      { title:'🔴 Zone Critique (75-100%)', desc:'Vision très perturbée. Pertes de contrôle fréquentes (2s). Tous les ennemis deviennent agressifs. Risque d\'échec mission.' },
+    ],
+    powers_title: 'Pouvoirs de Mutation (Ultime)',
+    powers: [
+      { icon:'👁️', title:'Vision Thermique', desc:'Révèle tous les ennemis à travers les murs. Durée : 6 sec. Idéal en reconnaissance.' },
+      { icon:'⏸️', title:'Ralentissement', desc:'Ralentit le temps à 30% pour tous sauf le joueur. Durée : 5 sec. Parfait contre les boss.' },
+      { icon:'💨', title:'Boost Vitesse', desc:'Vitesse x3 + invincibilité 1 sec. Durée : 8 sec. Optimal pour l\'esquive et l\'extraction.' },
+      { icon:'🛡️', title:'Bouclier Bio', desc:'Absorbe 400 dégâts. Renvoie 50% en dégâts bio. Durée : jusqu\'à destruction. Défensif.' },
+    ],
+    recharge_title: '⚡ Recharge de l\'Ultime',
+    recharge_desc: 'Le pouvoir de mutation se recharge au cours de la mission en éliminant des ennemis et en subissant des dégâts. La jauge se remplit plus vite en zone instable — une invitation à prendre des risques pour accéder plus tôt aux pouvoirs les plus puissants.',
+    // Gameplay
+    gp_title: 'Gameplay Mobile',
+    gp_sub: '// CONTROL_SCHEME — TOUCH-FIRST DESIGN',
+    controls: [
+      { icon:'🕹️', label:'Stick Gauche', desc:'Déplacement du personnage en 8 directions' },
+      { icon:'🎯', label:'Stick Droit', desc:'Tir directionnel — visée automatique assistée' },
+      { icon:'🧬', label:'Bouton Mutation', desc:'Active le pouvoir ultime de mutation' },
+      { icon:'↩️', label:'Esquive', desc:'Roulade avec i-frames (0.3 sec invincible)' },
+    ],
+    aim_title: '🎯 Assistance à la Visée',
+    aim_desc: 'Trois niveaux configurables : Auto-aim complet (casual), Assistance légère (normal), Visée manuelle (hardcore). Le jeu compense l\'absence de précision d\'une souris par des ennemis aux patterns lisibles et des hitboxes généreuses.',
+    touch_title: '📱 Optimisation Tactile',
+    touch_desc: 'Interface conçue pour les pouces. Tous les boutons critiques dans les zones accessibles sans déplacer les mains. Feedbacks haptiques sur les événements clés (headshot, mutation, dégâts critiques).',
+    // Enemies
+    en_title: 'Types d\'Ennemis',
+    en_sub: '// ENEMY_CATALOG — MOBILE BALANCED DESIGN',
+    enemies: [
+      { icon:'💨', name:'MUTANT RAPIDE', desc:'Vitesse extrême, peu de PV. Attaque en groupe. Vulnérable au Neuro-Pulse.' },
+      { icon:'🦣', name:'MUTANT TANK', desc:'Énorme PV, attaque lente mais dévastatrice. Bio-Flare très efficace contre lui.' },
+      { icon:'🦇', name:'PARASITE VOLANT', desc:'Attaque depuis les airs, hors de portée des ennemis terrestres. Nécessite l\'Overdrive.' },
+      { icon:'🪖', name:'SOLDAT MODIFIÉ', desc:'Humain avec améliorations biologiques. Armure partielle, tirs précis. Cible prioritaire.' },
+      { icon:'👑', name:'BOSS RÉGIONAL', desc:'Un par chapitre. Arène fermée, patterns télégraphiés, 3 phases. Récompenses majeures.' },
+      { icon:'🌑', name:'PARASITE-HÔTE', desc:'Ennemi rare. Un être humain contrôlé. Peut libérer un essaim à sa mort. Priorité absolue.' },
+    ],
+    boss_title: '👑 Design des Boss — Mobile Principles',
+    boss_cards: [
+      { icon:'📖', title:'Patterns Lisibles', desc:'Toutes les attaques sont annoncées visuellement 1 à 2 secondes à l\'avance. Pas de one-shots injustes.' },
+      { icon:'🏟️', title:'Arènes Fermées', desc:'Environnement conçu pour le combat de boss. Couvertures stratégiques, zones de danger délimitées.' },
+      { icon:'📡', title:'Télégraphie Forte', desc:'Indicateurs directionnels des attaques. Effets visuels et sonores avant chaque phase critique.' },
+    ],
+    // Meta
+    meta_title: 'Progression Meta',
+    meta_sub: '// META_LOOP — ADDICTIVE MOBILE PROGRESSION',
+    meta_loop_title: '🔄 The Core Loop',
+    meta_loop: 'Mission → Récompenses → Amélioration base/équipement → Missions plus avancées → Récompenses plus importantes → Contenu endgame. Chaque session de 5 minutes contribue à la progression globale.',
+    resources: [
+      { title:'🧬 ADN', desc:'Ressource principale. Farmé en mission, bonus sur objectifs secondaires. Utilisé pour améliorer les mutations et la base.' },
+      { title:'💡 Crédit Scientifique', desc:'Monnaie secondaire. Obtenu sur les boss et événements. Débloque les armes rares et modules biologiques avancés.' },
+      { title:'🦠 Fragments Parasitaires', desc:'Ressource rare. Drops aléatoires sur ennemis élite. Requis pour les améliorations de la base aux niveaux supérieurs.' },
+    ],
+    modes_title: 'Modes Long Terme',
+    modes: [
+      { icon:'🧟', title:'Infection Infinie (Roguelike)', desc:'Vagues infinies avec difficulté croissante. Mutations aléatoires à chaque niveau. Leaderboard mondial. Réinitialisé chaque semaine.' },
+      { icon:'📅', title:'Missions Journalières', desc:'3 missions spéciales par jour avec bonus de ressources x2 ou x3. Contraintes spéciales (pas d\'esquive, arme imposée…).' },
+      { icon:'🌍', title:'Événements Mondiaux', desc:'Raid communautaire toutes les 2 semaines. Objectif collectif mondial. Récompenses exclusives pour les participants.' },
+      { icon:'🎲', title:'Mutations Aléatoires', desc:'Mode spécial où le set de mutations change à chaque run. Force l\'adaptation et la créativité tactique permanente.' },
+    ],
+    // Visual
+    vis_title: 'Direction Artistique',
+    vis_sub: '// ART_DIRECTION — STYLIZED SEMI-REALIST',
+    vis_style_title: '🎨 Style Général',
+    vis_style: '<strong>Semi-réaliste stylisé</strong> — Proportions légèrement exagérées pour la lisibilité. Influences : XCOM 2, Into The Breach, Returnal. Ambiance biomécanique oppressante contrastée par des couleurs d\'interface froides et nettes.',
+    vis_bio_title: '🧬 Effets Biologiques',
+    vis_bio: 'Lumineux, organiques, perturbants. Les parasites pulsent avec des lueurs violettes/vertes. Les mutations du joueur créent des auras visuelles sur son personnage. Les zones contaminées ont une texture organique animée.',
+    vis_palette_title: '🌈 Palette de Couleurs par Zone',
+    zones_pal: ['BASE ARCTIQUE','JUNGLE INFECTÉE','VILLE CONTAMINÉE','GLACIER FINAL'],
+    zones_pal_desc: ['Bleu froid / Blanc glacé','Vert toxique / Violet bio','Orangé / Gris urbain','Violet parasite / Noir'],
+    vis_ui_title: '📱 UI Mobile',
+    vis_ui: 'Interface futuriste épurée. Icônes contrastées lisibles en plein soleil. Jauges de santé et mutation toujours visibles. Aucune information cachée derrière des menus imbriqués. Maximum 3 tap pour tout.',
+    vis_perf_title: '⚡ Performance',
+    vis_perf: 'Target : 60 FPS sur mid-range 2022. 30 FPS stable sur low-end 2020. LOD dynamique, effets réduits automatiquement selon le device. Mode économie de batterie avec visuels simplifiés.',
+    // Monetisation
+    mon_title: 'Modèle Économique',
+    mon_sub: '// MONETISATION — PLAYER-FIRST APPROACH',
+    mon_free: 'Version Gratuite',
+    mon_free_items: ['Accès aux missions normales complet','Progression meta standard','Toutes les mécaniques core','Système d\'énergie (5 recharges/jour)','Publicités optionnelles pour ressources bonus'],
+    mon_prem: 'Version Premium',
+    mon_prem_items: ['Aucune limite d\'énergie','Skins exclusifs personnage + armes','Mode Hardcore débloqué','Missions élite premium','Zero publicités'],
+    mon_ideal: '⭐ Recommandé : No Pay-to-Win',
+    mon_ideal_items: ['Aucun avantage gameplay achetable','Monétisation cosmétique uniquement','Skins, animations, effets visuels','Battle pass saisonnier cosmétique','Meilleur pour la réputation long terme'],
+    mon_rec_title: '💡 Recommandation Stratégique',
+    mon_rec: 'Le modèle <strong>No Pay-to-Win</strong> avec cosmétiques uniquement est fortement recommandé. La communauté mobile est de plus en plus sensible aux pratiques prédatrices. Un jeu équitable avec une monétisation cosmétique peut construire une base de joueurs fidèles et un bouche-à-oreille positif. Le Battle Pass saisonnier à prix fixe est le meilleur équilibre revenus / satisfaction joueur.',
+  },
+};
+
+// ─── ENGLISH ─────────────────────────────────────────────────────────────────
+i18n.en = {
+  badge: '● DESIGN DOCUMENT — VERSION 1.0',
+  subtitle: 'MOBILE EDITION',
+  meta: ['Top-Down 3D', 'Action / Tactical Shooter', 'Light Management', 'Mobile iOS / Android'],
+  tabs: ['🎯 OVERVIEW','🏢 BASE','📋 MISSIONS','🔫 WEAPONS','🧬 MUTATIONS','🎮 GAMEPLAY','🧟 ENEMIES','📈 META','🎨 VISUAL','💰 MODEL'],
+  footer: 'EXTINCTION PROTOCOL: MOBILE — GAME DESIGN DOCUMENT v1.0 — CONFIDENTIAL',
+  footer2: 'All rights reserved — Internal design document',
+  ov_title: 'Overview',
+  ov_sub: '// GAME_OVERVIEW — CORE CONCEPT & PILLARS',
+  ov_concept_title: '⚙️ Core Concept',
+  ov_concept: 'Extinction Protocol is a top-down 3D tactical shooter for mobile where the player fights a global parasitic infestation using modular weapons and biological abilities. The tension between power and biological corruption is the core of the gameplay.',
+  ov_pillars_title: '🎯 Design Pillars',
+  ov_p1: 'Mobile Accessibility', ov_p2: 'Strategic Depth', ov_p3: 'Addictive Loop', ov_p4: 'Replayability',
+  ov_c1t: 'Short Sessions', ov_c1d: 'Missions of 3 to 8 minutes, designed for mobile. Play on the subway, between meetings.',
+  ov_c2t: 'Biological Tension', ov_c2d: 'The more you use your bio modules, the more powerful… and unstable you become. A risk to manage constantly.',
+  ov_c3t: 'Evolving Base', ov_c3d: 'Your headquarters grows with you. Every upgraded room opens new tactical possibilities.',
+  ov_cam_title: '📐 Recommended Camera View',
+  ov_cam: '<strong>Top-Down 3D</strong> — Overhead view with slight perspective. This ensures optimal performance, perfect readability of enemy patterns, and intuitive dual virtual stick controls. The camera can tilt slightly during mutation powers for a dramatic effect.',
+  base_title: 'Interactive Base',
+  base_sub: '// HQ_INTERFACE — IMMERSIVE MAIN MENU',
+  base_concept_title: '🏢 Main Menu Concept',
+  base_concept: 'Instead of a classic menu, the player inhabits a <strong>light 3D underground base</strong>. Each room is a piece of the interface. Navigation by swipe and tap. The base animates, reacts to victories, shows the global infestation status in the background.',
+  rooms: [
+    { name: '🖥️', title: 'Command Center', desc: 'Chapter and mission selection. Global infection map. Active objective tracking.' },
+    { name: '🔫', title: 'Armory', desc: 'Weapon customization and upgrades. 4-slot management per weapon. 3D preview.' },
+    { name: '🧬', title: 'Laboratory', desc: 'Research new mutations. Manage DNA and parasite fragments. Ability tree.' },
+    { name: '🎒', title: 'Loadout Bay', desc: 'Full pre-mission configuration. Equipment choice per chapter. Stats simulation.' },
+  ],
+  mis_title: 'Chapter System',
+  mis_sub: '// MISSION_STRUCTURE — MOBILE-FRIENDLY DESIGN',
+  mis_panel_title: '📋 Mission Structure',
+  mis_panel: 'Each mission lasts between <strong>3 and 8 minutes</strong>. One main objective, two optional secondary ones, and a star system (1 to 3) to reward performance. All missions are replayable to farm DNA and resources.',
+  chapters: [
+    { num:'01', title:'🏔️ ARCTIC BASE', desc:'Infiltration of a scientific facility in the Far North. First traces of the parasite discovered. Enemies: modified soldiers and early slow mutants. Environment: cold, snow, labs.', stars:'★★★ — Objectives: Extract the data / Eliminate patient zero / No alert triggered' },
+    { num:'02', title:'🌿 INFECTED JUNGLE', desc:'The tropical forest is corrupted by the parasite. Reduced visibility, ambushing enemies. Fast mutants appear. First boss: the Vegetal Colossus.', stars:'★★★ — Objectives: Reach extraction point / Survive 3 waves / Neutralize the boss' },
+    { num:'03', title:'🏙️ CONTAMINATED CITY', desc:'Abandoned megacity, overrun streets. Vertical navigation between buildings. Flying parasites + mutant tanks. Rescue civilian survivors. Complex urban combat.', stars:'★★★ — Objectives: Evacuate 5 civilians / Destroy parasite emitter / Solo without mutation' },
+    { num:'04', title:'🧊 FINAL GLACIER', desc:'The source of the infestation. Maximum hostile environment. Multi-phase final boss. Mutation rate is forced to maximum by the environment — managing instability is crucial.', stars:'★★★ — Objectives: Reach the core / Destroy extinction protocol / Total victory' },
+  ],
+  mis_obj1: '🎯 Main Objective', mis_obj1v: '1', mis_obj1d: 'Mandatory to complete the mission. Unlocks extraction.',
+  mis_obj2: '📌 Secondary Objectives', mis_obj2v: '2', mis_obj2d: 'Optional, rewarded with bonus resources and stars.',
+  mis_obj3: '⭐ Max Score', mis_obj3v: '3★', mis_obj3d: 'Based on: time, damage taken, secondary objectives.',
+  wpn_title: 'Weapon Customization',
+  wpn_sub: '// WEAPON_SYSTEM — 4-SLOT MODULAR DESIGN',
+  wpn_panel_title: '🔧 4-Slot System',
+  wpn_panel: 'Each weapon has 4 modular slots. The combination of slots determines the tactical profile. The biological slot is the game\'s distinctive element — it directly affects the mutation gauge.',
+  slots: ['SLOT 1 — BARREL', 'SLOT 2 — MAGAZINE', 'SLOT 3 — BIO MODULE', 'SLOT 4 — ACCESSORY'],
+  slot_vals: ['Long Range Barrel', '60-Round Drum', '🧠 Neuro-Pulse', 'Thermal Sight'],
+  bio_title: 'Biological Modules',
+  bio_sub: '// BIO_MODULES — RISK / REWARD MECHANIC',
+  mods: [
+    { title:'🧠 Neuro-Pulse', desc:'Slows hit enemies by 40% for 3 seconds. Ideal against fast mutants. Mutation gauge +15% per use.' },
+    { title:'🔥 Bio-Flare', desc:'Deals 25 damage/sec for 5 seconds (DoT). Can chain-affect multiple enemies. Mutation gauge +22%.' },
+    { title:'⚡ Overdrive', desc:'Fire rate x2 for 4 seconds, then overheats (2s lockout). Extremely powerful but unpredictable. Mutation gauge +30%.' },
+    { title:'🧬 Adaptation', desc:'+50% damage bonus against mutants only. Constant passive. Module improves with each mutant enemy killed. Mutation gauge +10%.' },
+  ],
+  stat_power: 'Power', stat_risk: 'Mutation Risk',
+  mut_title: 'Mutation System',
+  mut_sub: '// MUTATION_ENGINE — CORE RISK/REWARD LOOP',
+  gauge_label: 'MUTATION GAUGE',
+  gauge_desc: '68% — Vision starting to blur. Watch out for loss of control.',
+  zones: [
+    { title:'🟢 Stable Zone (0-40%)', desc:'Full control. All bio bonuses active. No penalties. Optimal zone for conservative play.' },
+    { title:'🟡 Unstable Zone (40-75%)', desc:'Slightly blurred vision. Enemies react faster. Possible loss of control (1-2 sec). Increased power.' },
+    { title:'🔴 Critical Zone (75-100%)', desc:'Heavily disturbed vision. Frequent loss of control (2s). All enemies become aggressive. Risk of mission failure.' },
+  ],
+  powers_title: 'Mutation Powers (Ultimate)',
+  powers: [
+    { icon:'👁️', title:'Thermal Vision', desc:'Reveals all enemies through walls. Duration: 6 sec. Ideal for reconnaissance.' },
+    { icon:'⏸️', title:'Time Slow', desc:'Slows time to 30% for everyone except the player. Duration: 5 sec. Perfect against bosses.' },
+    { icon:'💨', title:'Speed Boost', desc:'Speed x3 + 1 sec invincibility. Duration: 8 sec. Best for dodging and extraction.' },
+    { icon:'🛡️', title:'Bio Shield', desc:'Absorbs 400 damage. Returns 50% as bio damage. Duration: until destroyed. Defensive.' },
+  ],
+  recharge_title: '⚡ Ultimate Recharge',
+  recharge_desc: 'The mutation power recharges during the mission by eliminating enemies and taking damage. The gauge fills faster in the unstable zone — an invitation to take risks for earlier access to the most powerful abilities.',
+  gp_title: 'Mobile Gameplay',
+  gp_sub: '// CONTROL_SCHEME — TOUCH-FIRST DESIGN',
+  controls: [
+    { icon:'🕹️', label:'Left Stick', desc:'8-directional character movement' },
+    { icon:'🎯', label:'Right Stick', desc:'Directional shooting — assisted auto-aim' },
+    { icon:'🧬', label:'Mutation Button', desc:'Activates the ultimate mutation power' },
+    { icon:'↩️', label:'Dodge', desc:'Roll with i-frames (0.3 sec invincible)' },
+  ],
+  aim_title: '🎯 Aim Assistance',
+  aim_desc: 'Three configurable levels: Full auto-aim (casual), Light assistance (normal), Manual aim (hardcore). The game compensates for the lack of mouse precision with readable enemy patterns and generous hitboxes.',
+  touch_title: '📱 Touch Optimization',
+  touch_desc: 'Interface designed for thumbs. All critical buttons in accessible zones without moving hands. Haptic feedback on key events (headshot, mutation, critical damage).',
+  en_title: 'Enemy Types',
+  en_sub: '// ENEMY_CATALOG — MOBILE BALANCED DESIGN',
+  enemies: [
+    { icon:'💨', name:'FAST MUTANT', desc:'Extreme speed, low HP. Attacks in groups. Vulnerable to Neuro-Pulse.' },
+    { icon:'🦣', name:'TANK MUTANT', desc:'Massive HP, slow but devastating attack. Bio-Flare very effective against it.' },
+    { icon:'🦇', name:'FLYING PARASITE', desc:'Attacks from the air, out of reach of ground enemies. Requires Overdrive.' },
+    { icon:'🪖', name:'MODIFIED SOLDIER', desc:'Human with biological enhancements. Partial armor, precise shots. Priority target.' },
+    { icon:'👑', name:'REGIONAL BOSS', desc:'One per chapter. Closed arena, telegraphed patterns, 3 phases. Major rewards.' },
+    { icon:'🌑', name:'PARASITE HOST', desc:'Rare enemy. A controlled human. Can release a swarm on death. Absolute priority.' },
+  ],
+  boss_title: '👑 Boss Design — Mobile Principles',
+  boss_cards: [
+    { icon:'📖', title:'Readable Patterns', desc:'All attacks are visually announced 1 to 2 seconds in advance. No unfair one-shots.' },
+    { icon:'🏟️', title:'Closed Arenas', desc:'Environment designed for boss combat. Strategic cover, delimited danger zones.' },
+    { icon:'📡', title:'Strong Telegraphing', desc:'Directional attack indicators. Visual and audio effects before each critical phase.' },
+  ],
+  meta_title: 'Meta Progression',
+  meta_sub: '// META_LOOP — ADDICTIVE MOBILE PROGRESSION',
+  meta_loop_title: '🔄 The Core Loop',
+  meta_loop: 'Mission → Rewards → Base/Equipment Upgrade → More Advanced Missions → Greater Rewards → Endgame Content. Every 5-minute session contributes to overall progression.',
+  resources: [
+    { title:'🧬 DNA', desc:'Primary resource. Farmed in missions, bonus on secondary objectives. Used to upgrade mutations and the base.' },
+    { title:'💡 Science Credits', desc:'Secondary currency. Obtained from bosses and events. Unlocks rare weapons and advanced bio modules.' },
+    { title:'🦠 Parasite Fragments', desc:'Rare resource. Random drops from elite enemies. Required for base upgrades at higher levels.' },
+  ],
+  modes_title: 'Long-Term Modes',
+  modes: [
+    { icon:'🧟', title:'Endless Infection (Roguelike)', desc:'Infinite waves with increasing difficulty. Random mutations each level. Global leaderboard. Resets every week.' },
+    { icon:'📅', title:'Daily Missions', desc:'3 special missions per day with x2 or x3 resource bonus. Special constraints (no dodge, forced weapon…).' },
+    { icon:'🌍', title:'World Events', desc:'Community raid every 2 weeks. Global collective objective. Exclusive rewards for participants.' },
+    { icon:'🎲', title:'Random Mutations', desc:'Special mode where the mutation set changes each run. Forces constant adaptation and tactical creativity.' },
+  ],
+  vis_title: 'Art Direction',
+  vis_sub: '// ART_DIRECTION — STYLIZED SEMI-REALIST',
+  vis_style_title: '🎨 General Style',
+  vis_style: '<strong>Stylized semi-realistic</strong> — Slightly exaggerated proportions for readability. Influences: XCOM 2, Into The Breach, Returnal. Oppressive biomechanical atmosphere contrasted by cold, sharp interface colors.',
+  vis_bio_title: '🧬 Biological Effects',
+  vis_bio: 'Luminous, organic, disturbing. Parasites pulse with purple/green glows. Player mutations create visual auras on the character. Contaminated zones have an animated organic texture.',
+  vis_palette_title: '🌈 Color Palette by Zone',
+  zones_pal: ['ARCTIC BASE','INFECTED JUNGLE','CONTAMINATED CITY','FINAL GLACIER'],
+  zones_pal_desc: ['Cold blue / Icy white','Toxic green / Bio purple','Orange / Urban grey','Parasite purple / Black'],
+  vis_ui_title: '📱 Mobile UI',
+  vis_ui: 'Clean futuristic interface. High-contrast icons readable in sunlight. Health and mutation gauges always visible. No information hidden behind nested menus. Maximum 3 taps for everything.',
+  vis_perf_title: '⚡ Performance',
+  vis_perf: 'Target: 60 FPS on mid-range 2022. Stable 30 FPS on low-end 2020. Dynamic LOD, effects automatically reduced per device. Battery saving mode with simplified visuals.',
+  mon_title: 'Business Model',
+  mon_sub: '// MONETISATION — PLAYER-FIRST APPROACH',
+  mon_free: 'Free Version',
+  mon_free_items: ['Full access to normal missions','Standard meta progression','All core mechanics','Energy system (5 recharges/day)','Optional ads for bonus resources'],
+  mon_prem: 'Premium Version',
+  mon_prem_items: ['No energy limit','Exclusive character + weapon skins','Hardcore mode unlocked','Premium elite missions','Zero ads'],
+  mon_ideal: '⭐ Recommended: No Pay-to-Win',
+  mon_ideal_items: ['No purchasable gameplay advantage','Cosmetic-only monetization','Skins, animations, visual effects','Seasonal cosmetic battle pass','Best for long-term reputation'],
+  mon_rec_title: '💡 Strategic Recommendation',
+  mon_rec: 'The <strong>No Pay-to-Win</strong> model with cosmetics only is strongly recommended. The mobile community is increasingly sensitive to predatory practices. A fair game with cosmetic monetization can build a loyal player base and positive word-of-mouth. The fixed-price seasonal Battle Pass is the best balance of revenue and player satisfaction.',
+};
+
+// ─── SPANISH ─────────────────────────────────────────────────────────────────
+i18n.es = {
+  badge: '● DOCUMENTO DE DISEÑO — VERSIÓN 1.0',
+  subtitle: 'EDICIÓN MÓVIL',
+  meta: ['Top-Down 3D', 'Acción / Tactical Shooter', 'Gestión Ligera', 'Móvil iOS / Android'],
+  tabs: ['🎯 VISIÓN GENERAL','🏢 BASE','📋 MISIONES','🔫 ARMAS','🧬 MUTACIONES','🎮 GAMEPLAY','🧟 ENEMIGOS','📈 META','🎨 VISUAL','💰 MODELO'],
+  footer: 'EXTINCTION PROTOCOL: MOBILE — DOCUMENTO DE DISEÑO v1.0 — CONFIDENCIAL',
+  footer2: 'Todos los derechos reservados — Documento de diseño interno',
+  ov_title: 'Visión General',
+  ov_sub: '// GAME_OVERVIEW — CORE CONCEPT & PILLARS',
+  ov_concept_title: '⚙️ Concepto Central',
+  ov_concept: 'Extinction Protocol es un tactical shooter top-down 3D para móvil donde el jugador combate una infestación parasitaria mundial usando armas modulares y habilidades biológicas. La tensión entre poder y corrupción biológica es el núcleo del gameplay.',
+  ov_pillars_title: '🎯 Pilares de Diseño',
+  ov_p1: 'Accesibilidad Móvil', ov_p2: 'Profundidad Estratégica', ov_p3: 'Loop Adictivo', ov_p4: 'Rejugabilidad',
+  ov_c1t: 'Sesiones Cortas', ov_c1d: 'Misiones de 3 a 8 minutos, pensadas para móvil. Juega en el metro, entre reuniones.',
+  ov_c2t: 'Tensión Biológica', ov_c2d: 'Cuanto más usas tus módulos bio, más poderoso… e inestable te vuelves. Un riesgo a gestionar constantemente.',
+  ov_c3t: 'Base Evolutiva', ov_c3d: 'Tu cuartel general crece contigo. Cada sala mejorada abre nuevas posibilidades tácticas.',
+  ov_cam_title: '📐 Vista de Cámara Recomendada',
+  ov_cam: '<strong>Top-Down 3D</strong> — Vista desde arriba con leve perspectiva. Garantiza rendimiento óptimo, legibilidad perfecta de los patrones enemigos y controles intuitivos con doble stick virtual. La cámara puede inclinarse levemente durante los poderes de mutación para un efecto dramático.',
+  base_title: 'Base Interactiva',
+  base_sub: '// HQ_INTERFACE — MENÚ PRINCIPAL INMERSIVO',
+  base_concept_title: '🏢 Concepto del Menú Principal',
+  base_concept: 'En lugar de un menú clásico, el jugador habita una <strong>base subterránea en 3D ligero</strong>. Cada sala es una pieza de la interfaz. Navegación por swipe y tap. La base se anima, reacciona a las victorias y muestra el estado de la infestación mundial en segundo plano.',
+  rooms: [
+    { name: '🖥️', title: 'Centro de Mando', desc: 'Selección de capítulos y misiones. Mapa mundial de infección. Seguimiento de objetivos activos.' },
+    { name: '🔫', title: 'Armería', desc: 'Personalización y mejora de armas. Gestión de 4 ranuras por arma. Vista previa en 3D.' },
+    { name: '🧬', title: 'Laboratorio', desc: 'Investigación de nuevas mutaciones. Gestión de ADN y fragmentos parasitarios. Árbol de habilidades.' },
+    { name: '🎒', title: 'Equipamiento', desc: 'Configuración completa pre-misión. Elección de equipo según el capítulo. Simulación de estadísticas.' },
+  ],
+  mis_title: 'Sistema de Capítulos',
+  mis_sub: '// MISSION_STRUCTURE — MOBILE-FRIENDLY DESIGN',
+  mis_panel_title: '📋 Estructura de Misión',
+  mis_panel: 'Cada misión dura entre <strong>3 y 8 minutos</strong>. Un objetivo principal, dos secundarios opcionales y un sistema de estrellas (1 a 3) para recompensar el rendimiento. Todas las misiones son rejugables para farmear ADN y recursos.',
+  chapters: [
+    { num:'01', title:'🏔️ BASE ÁRTICA', desc:'Infiltración en una instalación científica en el Gran Norte. Se descubren las primeras huellas del parásito. Enemigos: soldados modificados y primeros mutantes lentos. Entorno: frío, nieve, laboratorios.', stars:'★★★ — Objetivos: Extraer los datos / Eliminar al paciente cero / Sin alertas' },
+    { num:'02', title:'🌿 JUNGLA INFECTADA', desc:'El bosque tropical está corrompido por el parásito. Visibilidad reducida, enemigos emboscados. Aparecen los mutantes rápidos. Primer jefe: el Coloso Vegetal.', stars:'★★★ — Objetivos: Alcanzar el punto de extracción / Sobrevivir 3 oleadas / Neutralizar al jefe' },
+    { num:'03', title:'🏙️ CIUDAD CONTAMINADA', desc:'Megaciudad abandonada, calles invadidas. Navegación vertical entre edificios. Parásitos voladores + tanques mutantes. Rescate de civiles supervivientes. Combate urbano complejo.', stars:'★★★ — Objetivos: Evacuar 5 civiles / Destruir emisor parásito / Solo sin mutación' },
+    { num:'04', title:'🧊 GLACIAR FINAL', desc:'La fuente de la infestación. Entorno hostil máximo. Jefe final multifase. La tasa de mutación es forzada al máximo por el entorno — gestionar la inestabilidad es crucial.', stars:'★★★ — Objetivos: Alcanzar el núcleo / Destruir el protocolo extinción / Victoria total' },
+  ],
+  mis_obj1: '🎯 Objetivo Principal', mis_obj1v: '1', mis_obj1d: 'Obligatorio para completar la misión. Desbloquea la extracción.',
+  mis_obj2: '📌 Objetivos Secundarios', mis_obj2v: '2', mis_obj2d: 'Opcionales, recompensados con recursos extra y estrellas.',
+  mis_obj3: '⭐ Puntuación Máxima', mis_obj3v: '3★', mis_obj3d: 'Basado en: tiempo, daño recibido, objetivos secundarios.',
+  wpn_title: 'Personalización de Armas',
+  wpn_sub: '// WEAPON_SYSTEM — 4-SLOT MODULAR DESIGN',
+  wpn_panel_title: '🔧 Sistema de 4 Ranuras',
+  wpn_panel: 'Cada arma tiene 4 ranuras modulares. La combinación de ranuras determina el perfil táctico. La ranura biológica es el elemento distintivo del juego — afecta directamente al indicador de mutación.',
+  slots: ['RANURA 1 — CAÑÓN', 'RANURA 2 — CARGADOR', 'RANURA 3 — MÓDULO BIO', 'RANURA 4 — ACCESORIO'],
+  slot_vals: ['Cañón de Largo Alcance', 'Tambor 60 Balas', '🧠 Neuro-Pulso', 'Mira Térmica'],
+  bio_title: 'Módulos Biológicos',
+  bio_sub: '// BIO_MODULES — RISK / REWARD MECHANIC',
+  mods: [
+    { title:'🧠 Neuro-Pulso', desc:'Ralentiza a los enemigos golpeados un 40% durante 3 segundos. Ideal contra mutantes rápidos. Indicador de mutación +15% por uso.' },
+    { title:'🔥 Bio-Llamarada', desc:'Inflige 25 de daño/seg durante 5 segundos (DoT). Puede afectar a varios enemigos en cadena. Indicador de mutación +22%.' },
+    { title:'⚡ Sobremarcha', desc:'Cadencia de disparo x2 durante 4 segundos, luego sobrecalentamiento (bloqueo 2s). Extremadamente poderoso pero impredecible. Indicador de mutación +30%.' },
+    { title:'🧬 Adaptación', desc:'Bonificación de daño +50% solo contra mutantes. Pasivo constante. El módulo mejora con cada mutante eliminado. Indicador de mutación +10%.' },
+  ],
+  stat_power: 'Potencia', stat_risk: 'Riesgo de Mutación',
+  mut_title: 'Sistema de Mutación',
+  mut_sub: '// MUTATION_ENGINE — CORE RISK/REWARD LOOP',
+  gauge_label: 'INDICADOR DE MUTACIÓN',
+  gauge_desc: '68% — La visión empieza a distorsionarse. Cuidado con las pérdidas de control.',
+  zones: [
+    { title:'🟢 Zona Estable (0-40%)', desc:'Control total. Todos los bonus bio activos. Sin penalizaciones. Zona óptima para jugar conservadoramente.' },
+    { title:'🟡 Zona Inestable (40-75%)', desc:'Visión levemente borrosa. Enemigos reaccionan más rápido. Posibles pérdidas de control (1-2 seg). Potencia aumentada.' },
+    { title:'🔴 Zona Crítica (75-100%)', desc:'Visión muy perturbada. Pérdidas de control frecuentes (2s). Todos los enemigos se vuelven agresivos. Riesgo de fallo de misión.' },
+  ],
+  powers_title: 'Poderes de Mutación (Definitivo)',
+  powers: [
+    { icon:'👁️', title:'Visión Térmica', desc:'Revela todos los enemigos a través de las paredes. Duración: 6 seg. Ideal para reconocimiento.' },
+    { icon:'⏸️', title:'Ralentización', desc:'Ralentiza el tiempo al 30% para todos excepto el jugador. Duración: 5 seg. Perfecto contra jefes.' },
+    { icon:'💨', title:'Impulso de Velocidad', desc:'Velocidad x3 + invencibilidad 1 seg. Duración: 8 seg. Óptimo para esquivar y extraer.' },
+    { icon:'🛡️', title:'Escudo Bio', desc:'Absorbe 400 de daño. Devuelve el 50% como daño bio. Duración: hasta destrucción. Defensivo.' },
+  ],
+  recharge_title: '⚡ Recarga del Definitivo',
+  recharge_desc: 'El poder de mutación se recarga durante la misión eliminando enemigos y recibiendo daño. El indicador se llena más rápido en la zona inestable — una invitación a tomar riesgos para acceder antes a los poderes más poderosos.',
+  gp_title: 'Gameplay Móvil',
+  gp_sub: '// CONTROL_SCHEME — TOUCH-FIRST DESIGN',
+  controls: [
+    { icon:'🕹️', label:'Stick Izquierdo', desc:'Movimiento del personaje en 8 direcciones' },
+    { icon:'🎯', label:'Stick Derecho', desc:'Disparo direccional — apuntado automático asistido' },
+    { icon:'🧬', label:'Botón Mutación', desc:'Activa el poder definitivo de mutación' },
+    { icon:'↩️', label:'Esquiva', desc:'Rodada con i-frames (0.3 seg invencible)' },
+  ],
+  aim_title: '🎯 Asistencia de Apuntado',
+  aim_desc: 'Tres niveles configurables: Auto-aim completo (casual), Asistencia leve (normal), Apuntado manual (hardcore). El juego compensa la falta de precisión de ratón con patrones de enemigos legibles y hitboxes generosas.',
+  touch_title: '📱 Optimización Táctil',
+  touch_desc: 'Interfaz diseñada para los pulgares. Todos los botones críticos en zonas accesibles sin mover las manos. Feedback háptico en eventos clave (headshot, mutación, daño crítico).',
+  en_title: 'Tipos de Enemigos',
+  en_sub: '// ENEMY_CATALOG — MOBILE BALANCED DESIGN',
+  enemies: [
+    { icon:'💨', name:'MUTANTE RÁPIDO', desc:'Velocidad extrema, pocos PV. Ataca en grupo. Vulnerable al Neuro-Pulso.' },
+    { icon:'🦣', name:'MUTANTE TANQUE', desc:'PV enormes, ataque lento pero devastador. La Bio-Llamarada es muy efectiva contra él.' },
+    { icon:'🦇', name:'PARÁSITO VOLADOR', desc:'Ataca desde el aire, fuera del alcance de los enemigos terrestres. Requiere Sobremarcha.' },
+    { icon:'🪖', name:'SOLDADO MODIFICADO', desc:'Humano con mejoras biológicas. Armadura parcial, disparos precisos. Objetivo prioritario.' },
+    { icon:'👑', name:'JEFE REGIONAL', desc:'Uno por capítulo. Arena cerrada, patrones telegráficos, 3 fases. Grandes recompensas.' },
+    { icon:'🌑', name:'ANFITRIÓN PARÁSITO', desc:'Enemigo raro. Un humano controlado. Puede liberar un enjambre al morir. Prioridad absoluta.' },
+  ],
+  boss_title: '👑 Diseño de Jefes — Principios Móvil',
+  boss_cards: [
+    { icon:'📖', title:'Patrones Legibles', desc:'Todos los ataques se anuncian visualmente 1 a 2 segundos antes. Sin one-shots injustos.' },
+    { icon:'🏟️', title:'Arenas Cerradas', desc:'Entorno diseñado para el combate de jefes. Coberturas estratégicas, zonas de peligro delimitadas.' },
+    { icon:'📡', title:'Telegrafía Fuerte', desc:'Indicadores direccionales de ataques. Efectos visuales y sonoros antes de cada fase crítica.' },
+  ],
+  meta_title: 'Progresión Meta',
+  meta_sub: '// META_LOOP — ADDICTIVE MOBILE PROGRESSION',
+  meta_loop_title: '🔄 El Loop Central',
+  meta_loop: 'Misión → Recompensas → Mejora base/equipo → Misiones más avanzadas → Mayores recompensas → Contenido endgame. Cada sesión de 5 minutos contribuye a la progresión global.',
+  resources: [
+    { title:'🧬 ADN', desc:'Recurso principal. Se farmea en misiones, bonus en objetivos secundarios. Usado para mejorar mutaciones y la base.' },
+    { title:'💡 Crédito Científico', desc:'Moneda secundaria. Obtenida de jefes y eventos. Desbloquea armas raras y módulos bio avanzados.' },
+    { title:'🦠 Fragmentos Parasitarios', desc:'Recurso raro. Drops aleatorios de enemigos élite. Necesario para mejoras de la base en niveles superiores.' },
+  ],
+  modes_title: 'Modos a Largo Plazo',
+  modes: [
+    { icon:'🧟', title:'Infección Infinita (Roguelike)', desc:'Oleadas infinitas con dificultad creciente. Mutaciones aleatorias cada nivel. Clasificación mundial. Se reinicia cada semana.' },
+    { icon:'📅', title:'Misiones Diarias', desc:'3 misiones especiales por día con bonus de recursos x2 o x3. Restricciones especiales (sin esquiva, arma impuesta…).' },
+    { icon:'🌍', title:'Eventos Mundiales', desc:'Raid comunitario cada 2 semanas. Objetivo colectivo mundial. Recompensas exclusivas para participantes.' },
+    { icon:'🎲', title:'Mutaciones Aleatorias', desc:'Modo especial donde el set de mutaciones cambia en cada partida. Fuerza adaptación constante y creatividad táctica.' },
+  ],
+  vis_title: 'Dirección Artística',
+  vis_sub: '// ART_DIRECTION — STYLIZED SEMI-REALIST',
+  vis_style_title: '🎨 Estilo General',
+  vis_style: '<strong>Semi-realista estilizado</strong> — Proporciones ligeramente exageradas para la legibilidad. Influencias: XCOM 2, Into The Breach, Returnal. Atmósfera biomecánica opresiva contrastada por colores de interfaz fríos y nítidos.',
+  vis_bio_title: '🧬 Efectos Biológicos',
+  vis_bio: 'Luminosos, orgánicos, perturbadores. Los parásitos pulsan con brillos violetas/verdes. Las mutaciones del jugador crean auras visuales sobre el personaje. Las zonas contaminadas tienen una textura orgánica animada.',
+  vis_palette_title: '🌈 Paleta de Colores por Zona',
+  zones_pal: ['BASE ÁRTICA','JUNGLA INFECTADA','CIUDAD CONTAMINADA','GLACIAR FINAL'],
+  zones_pal_desc: ['Azul frío / Blanco glacial','Verde tóxico / Violeta bio','Naranja / Gris urbano','Violeta parásito / Negro'],
+  vis_ui_title: '📱 UI Móvil',
+  vis_ui: 'Interfaz futurista limpia. Iconos de alto contraste legibles al sol. Indicadores de salud y mutación siempre visibles. Ninguna información oculta tras menús anidados. Máximo 3 taps para todo.',
+  vis_perf_title: '⚡ Rendimiento',
+  vis_perf: 'Objetivo: 60 FPS en gama media 2022. 30 FPS estable en gama baja 2020. LOD dinámico, efectos reducidos automáticamente según el dispositivo. Modo ahorro de batería con visuales simplificados.',
+  mon_title: 'Modelo de Negocio',
+  mon_sub: '// MONETISATION — PLAYER-FIRST APPROACH',
+  mon_free: 'Versión Gratuita',
+  mon_free_items: ['Acceso completo a misiones normales','Progresión meta estándar','Todas las mecánicas principales','Sistema de energía (5 recargas/día)','Publicidad opcional por recursos bonus'],
+  mon_prem: 'Versión Premium',
+  mon_prem_items: ['Sin límite de energía','Skins exclusivos personaje + armas','Modo Hardcore desbloqueado','Misiones élite premium','Cero publicidad'],
+  mon_ideal: '⭐ Recomendado: Sin Pay-to-Win',
+  mon_ideal_items: ['Sin ventajas de gameplay comprables','Monetización solo cosmética','Skins, animaciones, efectos visuales','Battle pass estacional cosmético','Mejor para la reputación a largo plazo'],
+  mon_rec_title: '💡 Recomendación Estratégica',
+  mon_rec: 'El modelo <strong>Sin Pay-to-Win</strong> con solo cosméticos es altamente recomendado. La comunidad móvil es cada vez más sensible a las prácticas predatorias. Un juego justo con monetización cosmética puede construir una base de jugadores fieles y un boca a boca positivo. El Battle Pass estacional a precio fijo es el mejor equilibrio entre ingresos y satisfacción del jugador.',
+};
+
+// ─── RENDER ENGINE ────────────────────────────────────────────────────────────
+let currentLang = 'fr';
+
+function renderSections(t) {
+  // ── OVERVIEW ──
+  document.getElementById('overview').innerHTML = `
+    <div class="sec-title">${t.ov_title}</div>
+    <div class="sec-sub">${t.ov_sub}</div>
+    <div class="grid-2">
+      <div class="panel green">
+        <div class="panel-title">${t.ov_concept_title}</div>
+        <p>${t.ov_concept}</p>
+        <div style="margin-top:14px;">
+          <span class="tag tag-green">Action</span>
+          <span class="tag tag-accent">Tactical</span>
+          <span class="tag tag-bio">Bio-Horror</span>
+          <span class="tag tag-warn">${t.ov_p4 === 'Rejouabilité' ? 'Gestion' : 'Management'}</span>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">${t.ov_pillars_title}</div>
+        <div class="stat"><div class="stat-label"><span>${t.ov_p1}</span><span>95%</span></div><div class="stat-bar"><div class="stat-fill green" style="width:95%"></div></div></div>
+        <div class="stat"><div class="stat-label"><span>${t.ov_p2}</span><span>80%</span></div><div class="stat-bar"><div class="stat-fill" style="width:80%"></div></div></div>
+        <div class="stat"><div class="stat-label"><span>${t.ov_p3}</span><span>90%</span></div><div class="stat-bar"><div class="stat-fill bio" style="width:90%"></div></div></div>
+        <div class="stat"><div class="stat-label"><span>${t.ov_p4}</span><span>85%</span></div><div class="stat-bar"><div class="stat-fill danger" style="width:85%"></div></div></div>
+      </div>
+    </div>
+    <div class="grid-3" style="margin-top:20px;">
+      <div class="card"><div class="card-icon">⏱️</div><div class="card-title">${t.ov_c1t}</div><div class="card-desc">${t.ov_c1d}</div></div>
+      <div class="card"><div class="card-icon">🧬</div><div class="card-title">${t.ov_c2t}</div><div class="card-desc">${t.ov_c2d}</div></div>
+      <div class="card"><div class="card-icon">🏗️</div><div class="card-title">${t.ov_c3t}</div><div class="card-desc">${t.ov_c3d}</div></div>
+    </div>
+    <hr class="divider">
+    <div class="panel warn"><div class="panel-title">${t.ov_cam_title}</div><p>${t.ov_cam}</p></div>`;
+
+  // ── BASE ──
+  document.getElementById('base').innerHTML = `
+    <div class="sec-title">${t.base_title}</div>
+    <div class="sec-sub">${t.base_sub}</div>
+    <div class="panel"><div class="panel-title">${t.base_concept_title}</div><p>${t.base_concept}</p></div>
+    <div class="grid-2" style="margin-top:20px;">
+      ${t.rooms.map(r => `<div class="room room-item"><span class="room-icon">${r.name}</span><div class="room-name">${r.title}</div><div class="room-desc">${r.desc}</div></div>`).join('')}
+    </div>
+    <hr class="divider">
+    <div class="sec-title" style="font-size:1rem;margin-top:0;">${currentLang === 'fr' ? 'Niveaux d\'Amélioration' : currentLang === 'en' ? 'Upgrade Levels' : 'Niveles de Mejora'}</div>
+    <div style="margin-top:20px;">
+      <div class="panel">
+        <div class="panel-title">🔬 Lab — ${currentLang === 'fr' ? 'Niveaux 1 à 5' : currentLang === 'en' ? 'Levels 1 to 5' : 'Niveles 1 a 5'}</div>
+        <div class="grid-4">
+          ${(currentLang === 'fr'
+            ? ['Mutations de base (Neuro-Pulse, Bio-Flare)','Nouvelles mutations débloquées + durée +10%','Combinaisons de mutations possibles','Mutations élite + jauge mutation élargie']
+            : currentLang === 'en'
+            ? ['Basic mutations (Neuro-Pulse, Bio-Flare)','New mutations unlocked + duration +10%','Mutation combinations possible','Elite mutations + wider mutation gauge']
+            : ['Mutaciones básicas (Neuro-Pulso, Bio-Llamarada)','Nuevas mutaciones desbloqueadas + duración +10%','Combinaciones de mutaciones posibles','Mutaciones élite + indicador ampliado']
+          ).map((d,i) => `<div class="card"><div class="card-title">Niv. ${i+1}</div><div class="card-desc">${d}</div></div>`).join('')}
+        </div>
+      </div>
+      <div class="panel" style="margin-top:14px;">
+        <div class="panel-title">🔫 Armory — ${currentLang === 'fr' ? 'Niveaux 1 à 5' : currentLang === 'en' ? 'Levels 1 to 5' : 'Niveles 1 a 5'}</div>
+        <div class="grid-4">
+          ${(currentLang === 'fr'
+            ? ['2 slots par arme disponibles','3 slots + accès aux armes rares','4 slots max + modules bio avancés','Armes légendaires + skins exclusifs']
+            : currentLang === 'en'
+            ? ['2 slots per weapon available','3 slots + access to rare weapons','4 slots max + advanced bio modules','Legendary weapons + exclusive skins']
+            : ['2 ranuras por arma disponibles','3 ranuras + acceso a armas raras','4 ranuras máx + módulos bio avanzados','Armas legendarias + skins exclusivos']
+          ).map((d,i) => `<div class="card"><div class="card-title">Niv. ${i+1}</div><div class="card-desc">${d}</div></div>`).join('')}
+        </div>
+      </div>
+    </div>`;
+
+  // ── MISSIONS ──
+  document.getElementById('missions').innerHTML = `
+    <div class="sec-title">${t.mis_title}</div>
+    <div class="sec-sub">${t.mis_sub}</div>
+    <div class="panel green"><div class="panel-title">${t.mis_panel_title}</div><p>${t.mis_panel}</p></div>
+    <div style="margin-top:24px;">
+      ${t.chapters.map(c => `
+        <div class="chapter chapter-item">
+          <div class="chapter-num">${c.num}</div>
+          <div>
+            <div class="chapter-title">${c.title}</div>
+            <div class="chapter-desc">${c.desc}</div>
+            <div class="stars">${c.stars}</div>
+          </div>
+        </div>`).join('')}
+    </div>
+    <hr class="divider">
+    <div class="grid-3">
+      <div class="panel" style="text-align:center;"><div class="panel-title">${t.mis_obj1}</div><p style="font-size:2rem;margin:10px 0;">${t.mis_obj1v}</p><p>${t.mis_obj1d}</p></div>
+      <div class="panel warn" style="text-align:center;"><div class="panel-title">${t.mis_obj2}</div><p style="font-size:2rem;margin:10px 0;">${t.mis_obj2v}</p><p>${t.mis_obj2d}</p></div>
+      <div class="panel green" style="text-align:center;"><div class="panel-title">${t.mis_obj3}</div><p style="font-size:2rem;margin:10px 0;">${t.mis_obj3v}</p><p>${t.mis_obj3d}</p></div>
+    </div>`;
+
+  // ── WEAPONS ──
+  document.getElementById('weapons').innerHTML = `
+    <div class="sec-title">${t.wpn_title}</div>
+    <div class="sec-sub">${t.wpn_sub}</div>
+    <div class="panel"><div class="panel-title">${t.wpn_panel_title}</div><p>${t.wpn_panel}</p></div>
+    <div class="grid-4" style="margin-top:24px;">
+      <div class="weapon-slot filled"><span class="slot-label">${t.slots[0]}</span><div class="slot-value">${t.slot_vals[0]}</div></div>
+      <div class="weapon-slot filled"><span class="slot-label">${t.slots[1]}</span><div class="slot-value">${t.slot_vals[1]}</div></div>
+      <div class="weapon-slot bio-slot"><span class="slot-label">${t.slots[2]}</span><div class="slot-value">${t.slot_vals[2]}</div></div>
+      <div class="weapon-slot filled"><span class="slot-label">${t.slots[3]}</span><div class="slot-value">${t.slot_vals[3]}</div></div>
+    </div>
+    <hr class="divider">
+    <div class="sec-title" style="font-size:1rem;margin-top:0;">${t.bio_title}</div>
+    <div class="sec-sub">${t.bio_sub}</div>
+    <div class="grid-2">
+      ${t.mods.map((m,i) => {
+        const pcts = [65,80,95,50]; const risks = [15,22,30,10];
+        return `<div class="panel bio mod-item"><div class="panel-title">${m.title}</div><p>${m.desc}</p>
+          <div class="stat"><div class="stat-label"><span>${t.stat_power}</span><span>${pcts[i]}%</span></div><div class="stat-bar"><div class="stat-fill bio" style="width:${pcts[i]}%"></div></div></div>
+          <div class="stat"><div class="stat-label"><span>${t.stat_risk}</span><span>${risks[i]}%</span></div><div class="stat-bar"><div class="stat-fill danger" style="width:${risks[i]}%"></div></div></div>
+        </div>`;
+      }).join('')}
+    </div>`;
+
+  // ── MUTATIONS ──
+  document.getElementById('mutations').innerHTML = `
+    <div class="sec-title">${t.mut_title}</div>
+    <div class="sec-sub">${t.mut_sub}</div>
+    <div class="mutation-gauge">
+      <div style="font-family:'Orbitron',monospace;font-size:0.8rem;letter-spacing:2px;color:var(--bio);margin-bottom:8px;">${t.gauge_label}</div>
+      <div class="gauge-track"><div class="gauge-fill"></div></div>
+      <div class="gauge-markers"><span>${currentLang === 'fr' ? 'STABLE' : 'STABLE'}</span><span style="color:var(--warn);">⚠ ${currentLang === 'fr' ? 'INSTABLE' : currentLang === 'en' ? 'UNSTABLE' : 'INESTABLE'}</span><span style="color:var(--danger);">☠ ${currentLang === 'fr' ? 'CRITIQUE' : currentLang === 'en' ? 'CRITICAL' : 'CRÍTICO'}</span></div>
+      <p style="font-size:0.8rem;color:var(--muted);margin-top:14px;">${t.gauge_desc}</p>
+    </div>
+    <div class="grid-3" style="margin-top:24px;">
+      <div class="panel zone-item" style="border-left-color:var(--accent2);"><div class="panel-title" style="color:var(--accent2);">${t.zones[0].title}</div><p>${t.zones[0].desc}</p></div>
+      <div class="panel warn zone-item"><div class="panel-title">${t.zones[1].title}</div><p>${t.zones[1].desc}</p></div>
+      <div class="panel danger zone-item"><div class="panel-title">${t.zones[2].title}</div><p>${t.zones[2].desc}</p></div>
+    </div>
+    <hr class="divider">
+    <div class="sec-title" style="font-size:1rem;margin-top:0;">${t.powers_title}</div>
+    <div class="grid-4" style="margin-top:20px;">
+      ${t.powers.map(p => `<div class="card power-item"><div class="card-icon">${p.icon}</div><div class="card-title">${p.title}</div><div class="card-desc">${p.desc}</div></div>`).join('')}
+    </div>
+    <div class="panel" style="margin-top:20px;"><div class="panel-title">${t.recharge_title}</div><p>${t.recharge_desc}</p></div>`;
+
+  // ── GAMEPLAY ──
+  document.getElementById('gameplay').innerHTML = `
+    <div class="sec-title">${t.gp_title}</div>
+    <div class="sec-sub">${t.gp_sub}</div>
+    <div class="controls-display">
+      ${t.controls.map((c,i) => {
+        const colors = ['var(--accent)','var(--accent)','var(--bio)','var(--accent2)'];
+        const glows = ['var(--glow)','var(--glow)','var(--glow-bio)','var(--glow-green)'];
+        return `<div class="control-item"><div class="control-btn" style="border-color:${colors[i]};box-shadow:${glows[i]};">${c.icon}</div><div class="control-label" style="color:${colors[i]};">${c.label}</div><div class="control-desc">${c.desc}</div></div>`;
+      }).join('')}
+    </div>
+    <hr class="divider">
+    <div class="grid-2">
+      <div class="panel"><div class="panel-title">${t.aim_title}</div><p>${t.aim_desc}</p></div>
+      <div class="panel green"><div class="panel-title">${t.touch_title}</div><p>${t.touch_desc}</p></div>
+    </div>`;
+
+  // ── ENEMIES ──
+  document.getElementById('enemies').innerHTML = `
+    <div class="sec-title">${t.en_title}</div>
+    <div class="sec-sub">${t.en_sub}</div>
+    <div class="grid-3">
+      ${t.enemies.map(e => `<div class="enemy enemy-item"><span class="enemy-icon">${e.icon}</span><div class="enemy-name">${e.name}</div><div class="enemy-desc">${e.desc}</div></div>`).join('')}
+    </div>
+    <hr class="divider">
+    <div class="panel">
+      <div class="panel-title">${t.boss_title}</div>
+      <div class="grid-3" style="margin-top:16px;">
+        ${t.boss_cards.map(c => `<div class="card boss-card"><div class="card-icon">${c.icon}</div><div class="card-title">${c.title}</div><div class="card-desc">${c.desc}</div></div>`).join('')}
+      </div>
+    </div>`;
+
+  // ── META ──
+  document.getElementById('meta').innerHTML = `
+    <div class="sec-title">${t.meta_title}</div>
+    <div class="sec-sub">${t.meta_sub}</div>
+    <div class="panel green"><div class="panel-title">${t.meta_loop_title}</div><p>${t.meta_loop}</p></div>
+    <div class="grid-3" style="margin-top:24px;">
+      ${t.resources.map(r => `<div class="panel resource-item"><div class="panel-title">${r.title}</div><p>${r.desc}</p></div>`).join('')}
+    </div>
+    <hr class="divider">
+    <div class="sec-title" style="font-size:1rem;margin-top:0;">${t.modes_title}</div>
+    <div class="grid-2" style="margin-top:20px;">
+      ${t.modes.map(m => `<div class="card mode-item"><div class="card-icon">${m.icon}</div><div class="card-title">${m.title}</div><div class="card-desc">${m.desc}</div></div>`).join('')}
+    </div>`;
+
+  // ── VISUAL ──
+  const zonePalColors = [
+    {bg:'linear-gradient(135deg,#0a2535,#1a5580)',name:'#60a8cc',desc:'#8ab8cc'},
+    {bg:'linear-gradient(135deg,#0a1f05,#1a5010)',name:'#60cc70',desc:'#88cc90'},
+    {bg:'linear-gradient(135deg,#1a1008,#503020)',name:'#cc8040',desc:'#cc9060'},
+    {bg:'linear-gradient(135deg,#100520,#301040)',name:'#bf60ff',desc:'#9060cc'},
+  ];
+  document.getElementById('visual').innerHTML = `
+    <div class="sec-title">${t.vis_title}</div>
+    <div class="sec-sub">${t.vis_sub}</div>
+    <div class="grid-2">
+      <div class="panel"><div class="panel-title">${t.vis_style_title}</div><p>${t.vis_style}</p></div>
+      <div class="panel bio"><div class="panel-title">${t.vis_bio_title}</div><p>${t.vis_bio}</p></div>
+    </div>
+    <div style="margin-top:20px;">
+      <div class="panel">
+        <div class="panel-title">${t.vis_palette_title}</div>
+        <div class="grid-4" style="margin-top:16px;">
+          ${t.zones_pal.map((z,i) => `
+            <div style="background:${zonePalColors[i].bg};padding:20px;border-radius:4px;text-align:center;">
+              <div style="font-family:'Orbitron',monospace;font-size:0.65rem;color:${zonePalColors[i].name};letter-spacing:2px;" class="zone-pal-name">${z}</div>
+              <div style="font-size:0.75rem;color:${zonePalColors[i].desc};margin-top:8px;" class="zone-pal-desc">${t.zones_pal_desc[i]}</div>
+            </div>`).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="grid-2" style="margin-top:20px;">
+      <div class="panel"><div class="panel-title">${t.vis_ui_title}</div><p>${t.vis_ui}</p></div>
+      <div class="panel warn"><div class="panel-title">${t.vis_perf_title}</div><p>${t.vis_perf}</p></div>
+    </div>`;
+
+  // ── MONETISATION ──
+  document.getElementById('monetisation').innerHTML = `
+    <div class="sec-title">${t.mon_title}</div>
+    <div class="sec-sub">${t.mon_sub}</div>
+    <div class="pricing-grid">
+      <div class="price-card">
+        <div class="price-header free">${t.mon_free}</div>
+        <div class="price-body">
+          ${t.mon_free_items.map((item, i) => `<div class="price-item free-item"${i >= 3 ? ' style="color:var(--warn);"' : ''}>${item}</div>`).join('')}
+        </div>
+      </div>
+      <div class="price-card">
+        <div class="price-header premium">${t.mon_prem}</div>
+        <div class="price-body">
+          ${t.mon_prem_items.map(item => `<div class="price-item prem-item">${item}</div>`).join('')}
+        </div>
+      </div>
+      <div class="price-card">
+        <div class="price-header ideal">${t.mon_ideal}</div>
+        <div class="price-body">
+          ${t.mon_ideal_items.map(item => `<div class="price-item ideal-item">${item}</div>`).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="panel green" style="margin-top:24px;">
+      <div class="panel-title">${t.mon_rec_title}</div>
+      <p>${t.mon_rec}</p>
+    </div>`;
+}
+
+function setLang(lang) {
+  currentLang = lang;
+  const t = i18n[lang];
+  document.documentElement.lang = lang;
+
+  // Hide overlay with fade
+  const overlay = document.getElementById('lang-overlay');
+  overlay.style.transition = 'opacity 0.5s';
+  overlay.style.opacity = '0';
+  setTimeout(() => overlay.style.display = 'none', 500);
+
+  // Update header badge
+  document.querySelector('.header-badge').textContent = t.badge;
+  document.querySelector('h1 span').textContent = t.subtitle;
+
+  // Update meta chips
+  document.querySelectorAll('.meta-chip').forEach((c, i) => {
+    const dot = c.querySelector('.dot');
+    c.textContent = t.meta[i] || '';
+    if (dot) c.prepend(dot);
+  });
+
+  // Update tabs
+  document.querySelectorAll('.tab').forEach((tab, i) => { if (t.tabs[i]) tab.textContent = t.tabs[i]; });
+
+  // Update footer
+  document.querySelectorAll('footer').forEach(f => {
+    f.innerHTML = t.footer + '<br><span style="color:rgba(255,255,255,0.3);margin-top:6px;display:block;">' + t.footer2 + '</span>';
+  });
+
+  // Render all section content
+  renderSections(t);
+
+  // Reset to overview tab
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('overview').classList.add('active');
+  document.querySelectorAll('.tab').forEach((tab, i) => tab.classList.toggle('active', i === 0));
+
+  // Update lang button highlights
+  document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.style.opacity = btn.dataset.lang === lang ? '1' : '0.4';
+  });
+}
+
+// ─── TAB SWITCHING ────────────────────────────────────────────────────────────
+function showTab(id) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ─── STAT BAR ANIMATION ──────────────────────────────────────────────────────
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.querySelectorAll('.stat-fill').forEach(fill => {
+        const w = fill.style.width;
+        fill.style.width = '0%';
+        setTimeout(() => { fill.style.width = w; }, 100);
+      });
+    }
+  });
+}, { threshold: 0.2 });
+
+document.querySelectorAll('.section').forEach(s => observer.observe(s));
+</script>
+
+</body>
+</html>
